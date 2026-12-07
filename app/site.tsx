@@ -17,6 +17,7 @@ import {
   type Concept,
   type Page,
 } from "@/lib/business";
+import { ServiceAreaMap } from "./service-area-map";
 
 const services = [
   {
@@ -237,7 +238,7 @@ export function Location({ concept }: { concept: Concept }) {
   return (
     <section className="location band">
       <div className="wrap location-grid">
-        <div>
+        <div className="location-intro">
           <p className="kicker">Central Avenue, Albany</p>
           <h2>Visit our Albany shop.</h2>
           <Address />
@@ -245,19 +246,22 @@ export function Location({ concept }: { concept: Concept }) {
             Get Directions
           </a>
         </div>
-        <div>
-          <h3>Talk to someone local</h3>
-          <CallLink />
-          <a className="email" href={"mailto:" + business.email}>
-            {business.email}
-          </a>
-          <Link className="text-link" href={pagePath("contact", concept)}>
-            Contact us
-          </Link>
-        </div>
-        <div>
-          <h3>Business hours</h3>
-          <Hours />
+        <ServiceAreaMap />
+        <div className="location-details">
+          <div>
+            <h3>Talk to someone local</h3>
+            <CallLink />
+            <a className="email" href={"mailto:" + business.email}>
+              {business.email}
+            </a>
+            <Link className="text-link" href={pagePath("contact", concept)}>
+              Contact us
+            </Link>
+          </div>
+          <div>
+            <h3>Business hours</h3>
+            <Hours />
+          </div>
         </div>
       </div>
     </section>

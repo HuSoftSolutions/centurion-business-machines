@@ -12,3 +12,5 @@ The preview photos were created with OpenAI ImageGen and depict illustrative equ
 The [SVG wordmark](public/centurion-wordmark.svg) and [mark](public/centurion-mark.svg) are provisional originals for review. The favicon uses the mark. Request the original logo, equipment photography and Albany location photos from the client. Confirm permission before using any manufacturer marks.
 
 Manrope and Lora are self-hosted variable fonts distributed under the SIL Open Font License. The license texts are in `app/fonts`.
+
+The [Capital District basemap](public/images/capital-district-map.webp) was drawn from [U.S. Census Bureau TIGERweb data](https://tigerweb.geo.census.gov/tigerweb/) using the Transportation layer 2, Hydro layer 1, Urban layer 0, and Incorporated Places layer 4. The address pin uses the [New York State address geocoder](https://gis.ny.gov/nys-geocoding-service). Geographic coordinates for the map and the sample service boundary are in `lib/service-area.ts`.
