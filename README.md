@@ -10,6 +10,8 @@ Centurion’s Albany website redesign, prepared by HuSoft Solutions. The same eq
 
 Use the Design preview bar on any page to view that page in another design. The three directions share business information and form handling.
 
+The [hosted Centurion review](https://centurion-business-machines.vercel.app/) is available to open without signing in. The Vercel project is connected to this repository’s `main` branch.
+
 ## Local development
 
 Use Node.js 20.9 or newer and npm.
