@@ -16,9 +16,11 @@ type Option = [string, string];
 export function InquiryForm({
   type,
   rental,
+  deliveryEnabled,
 }: {
   type: InquiryType;
   rental: boolean;
+  deliveryEnabled: boolean;
 }) {
   const {
     register,
@@ -118,6 +120,13 @@ export function InquiryForm({
       });
       return;
     }
+    if (!deliveryEnabled) {
+      setResult({
+        error: false,
+        text: "Form checked. Message delivery is off in this preview.",
+      });
+      return;
+    }
     try {
       const response = await fetch("/api/inquiry", {
         method: "POST",
@@ -142,8 +151,21 @@ export function InquiryForm({
     }
   }
 
+  const handleFormSubmit = handleSubmit(submit);
+
   return (
-    <form className="inquiry" onSubmit={handleSubmit(submit)} noValidate>
+    <form
+      className="inquiry"
+      method="post"
+      onSubmit={handleFormSubmit}
+      noValidate
+    >
+      {!deliveryEnabled && (
+        <p className="form-note">
+          This form is available for testing. Message delivery is off in this
+          preview.
+        </p>
+      )}
       <div className="honeypot" aria-hidden="true">
         <label htmlFor={type + "-website"}>Leave this field empty</label>
         <input
@@ -222,10 +244,17 @@ export function InquiryForm({
           { type: "textarea", full: true, optional: type === "quote" },
         )}
       </div>
-      <button className="button" type="submit" disabled={isSubmitting}>
+      <button
+        className="button"
+        type={deliveryEnabled ? "submit" : "button"}
+        onClick={deliveryEnabled ? undefined : handleFormSubmit}
+        disabled={isSubmitting}
+      >
         {isSubmitting
           ? "Sending…"
-          : "Send " + (type === "contact" ? "Message" : "Request")}
+          : deliveryEnabled
+            ? "Send " + (type === "contact" ? "Message" : "Request")
+            : "Test form"}
       </button>
       <p
         className={"form-status" + (result?.error ? " form-error" : "")}

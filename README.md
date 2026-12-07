@@ -14,7 +14,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open [the local site](http://localhost:3000). With the mail variables blank, the site presents phone and email links for inquiries. Only configure a verified sender and an approved recipient when enabling online forms.
+Open [the local site](http://localhost:3000). With the mail variables blank, visitors can test the inquiry forms. The browser validates entries locally and no message is sent.
 
 ```sh
 npm run typecheck
@@ -29,7 +29,7 @@ npm start
 - Next.js App Router renders pages on the server and pre-renders eligible pages. The forms use React Hook Form with shared Zod validation. The Node route validates again and sends plain-text transactional mail through Resend.
 - Keep `SITE_INDEXABLE=false` or unset until the custom domain is approved and connected. The Vercel project URL supplies the default metadata origin. Use Vercel Deployment Protection when access needs to be restricted.
 - At launch, set `NEXT_PUBLIC_SITE_URL` to the approved custom URL and `SITE_INDEXABLE=true` to enable indexing and the sitemap. Rebuild after changing either setting.
-- Online inquiry forms appear when `RESEND_API_KEY`, `CONTACT_TO_EMAIL` and `CONTACT_FROM_EMAIL` are configured. Verify delivery before using forms with customers.
+- Online inquiry forms are always visible. Configure `RESEND_API_KEY`, `CONTACT_TO_EMAIL` and `CONTACT_FROM_EMAIL` to enable message delivery. Verify the sender, recipient and delivery before using forms with customers.
 - The included basic rate limiter is per running instance. On Vercel it uses the platform-provided client IP. Other hosts share a fallback bucket until their trusted proxy integration is configured. Use provider-level rate limiting for multi-instance production deployment.
 - See [content review](CONTENT_REVIEW.md), [domain migration](DOMAIN_MIGRATION.md), [launch checklist](LAUNCH_CHECKLIST.md) and [asset notes](ASSETS.md).
 

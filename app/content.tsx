@@ -78,7 +78,7 @@ export function Interior({
   rental: boolean;
 }) {
   const { title, copy } = intro[page];
-  const formsEnabled = Boolean(inquiryDelivery());
+  const deliveryEnabled = Boolean(inquiryDelivery());
   const requestPage = page === "request-service" || page === "request-quote";
   const label = nav.find((item) => item.page === page)?.label ?? title;
   return (
@@ -92,16 +92,6 @@ export function Interior({
           </nav>
           <h1>{title}</h1>
           <p>{copy}</p>
-          {requestPage && !formsEnabled && (
-            <div className="actions">
-              <a className="button" href={business.phoneHref}>
-                Call {business.phone}
-              </a>
-              <a className="button secondary" href={"mailto:" + business.email}>
-                Email Centurion
-              </a>
-            </div>
-          )}
           {page === "service" && (
             <div className="actions">
               <Button page="request-service">Request Service</Button>
@@ -276,7 +266,7 @@ export function Interior({
           </div>
         </section>
       )}
-      {formsEnabled && (page === "contact" || requestPage) && (
+      {(page === "contact" || requestPage) && (
         <section className="band">
           <div className="wrap form-layout">
             <div>
@@ -290,11 +280,15 @@ export function Interior({
                       : "quote"
                 }
                 rental={rental}
+                deliveryEnabled={deliveryEnabled}
               />
             </div>
             <aside>
-              <h2>Prefer to call?</h2>
+              <h2>Call or email the Albany shop</h2>
               <CallLink />
+              <a className="email" href={"mailto:" + business.email}>
+                {business.email}
+              </a>
               <p>
                 Call our Albany shop to discuss equipment, repair or rental
                 options.
@@ -311,7 +305,7 @@ export function Interior({
               Centurion uses the contact and equipment details you share to
               respond, discuss options and coordinate next steps.
             </p>
-            {formsEnabled && (
+            {deliveryEnabled && (
               <>
                 <h2>How online inquiries are delivered</h2>
                 <p>
