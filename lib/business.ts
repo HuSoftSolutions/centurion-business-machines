@@ -115,6 +115,7 @@ export function pagePath(page: Page, concept: Concept) {
 }
 
 export const nav = [
+  { page: "home", label: "Home" },
   { page: "equipment", label: "Equipment" },
   { page: "service", label: "Service & Repair" },
   { page: "rentals", label: "Rentals" },
