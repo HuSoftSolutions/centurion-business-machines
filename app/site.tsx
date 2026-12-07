@@ -8,15 +8,7 @@ import {
   Printer,
   Wrench,
 } from "lucide-react";
-import {
-  business,
-  conceptKeys,
-  concepts,
-  nav,
-  pagePath,
-  type Concept,
-  type Page,
-} from "@/lib/business";
+import { business, nav, pagePath, photos, type Page } from "@/lib/business";
 import { ServiceAreaMap } from "./service-area-map";
 
 const services = [
@@ -43,11 +35,11 @@ const services = [
   },
 ] as const;
 
-export function Brand({ concept }: { concept: Concept }) {
+export function Brand() {
   return (
     <Link
       className="brand"
-      href={pagePath("home", concept)}
+      href={pagePath("home")}
       aria-label={business.name + " home"}
     >
       <Image
@@ -76,13 +68,11 @@ export function CallLink({ label = business.phone }: { label?: string }) {
 
 export function Button({
   page,
-  concept,
   children,
   secondary = false,
   query = "",
 }: {
   page: Page;
-  concept: Concept;
   children: React.ReactNode;
   secondary?: boolean;
   query?: string;
@@ -90,7 +80,7 @@ export function Button({
   return (
     <Link
       className={secondary ? "button secondary" : "button"}
-      href={pagePath(page, concept) + query}
+      href={pagePath(page) + query}
     >
       {children}
     </Link>
@@ -120,12 +110,12 @@ export function Address() {
   );
 }
 
-function NavLinks({ concept, page }: { concept: Concept; page: Page }) {
+function NavLinks({ page }: { page?: Page }) {
   return nav.map(({ page: target, label }) => (
     <Link
       aria-current={page === target ? "page" : undefined}
       key={target}
-      href={pagePath(target, concept)}
+      href={pagePath(target)}
     >
       {label}
     </Link>
@@ -134,39 +124,16 @@ function NavLinks({ concept, page }: { concept: Concept; page: Page }) {
 
 export function Shell({
   children,
-  concept,
   page,
-  query = "",
 }: {
   children: React.ReactNode;
-  concept: Concept;
-  page: Page;
-  query?: string;
+  page?: Page;
 }) {
-  const review = process.env.SITE_INDEXABLE !== "true";
   return (
-    <div className={"site " + concept}>
+    <div className="site">
       <a className="skip" href="#content">
         Skip to content
       </a>
-      {review && (
-        <aside className="review">
-          <div className="wrap review-inner">
-            <span>Design preview</span>
-            <nav aria-label="Compare designs">
-              {conceptKeys.map((key) => (
-                <Link
-                  key={key}
-                  href={pagePath(page, key) + query}
-                  aria-current={key === concept ? "page" : undefined}
-                >
-                  {concepts[key].label}
-                </Link>
-              ))}
-            </nav>
-          </div>
-        </aside>
-      )}
       <header className="site-header">
         <div className="utility">
           <div className="wrap utility-inner">
@@ -177,22 +144,18 @@ export function Shell({
           </div>
         </div>
         <div className="wrap header-inner">
-          <Brand concept={concept} />
+          <Brand />
           <nav className="desktop-nav" aria-label="Main navigation">
-            <NavLinks concept={concept} page={page} />
+            <NavLinks page={page} />
           </nav>
-          <Button page="request-service" concept={concept}>
-            Request Service
-          </Button>
+          <Button page="request-service">Request Service</Button>
           <details className="mobile-menu">
             <summary>
               <Menu size={20} aria-hidden="true" /> Menu
             </summary>
             <nav aria-label="Mobile navigation">
-              <NavLinks concept={concept} page={page} />
-              <Button page="request-service" concept={concept}>
-                Request Service
-              </Button>
+              <NavLinks page={page} />
+              <Button page="request-service">Request Service</Button>
             </nav>
           </details>
         </div>
@@ -202,12 +165,12 @@ export function Shell({
         <div className="wrap">
           <div className="footer-grid">
             <section aria-label="Company">
-              <Brand concept={concept} />
+              <Brand />
               <p>Serving the Capital District since {business.since}.</p>
             </section>
             <nav aria-label="Footer navigation">
               <h2>Explore</h2>
-              <NavLinks concept={concept} page={page} />
+              <NavLinks page={page} />
             </nav>
             <section>
               <h2>Visit or call</h2>
@@ -226,7 +189,7 @@ export function Shell({
             <small>
               © {new Date().getFullYear()} {business.name}
             </small>
-            <Link href={pagePath("privacy", concept)}>Privacy Policy</Link>
+            <Link href={pagePath("privacy")}>Privacy Policy</Link>
           </div>
         </div>
       </footer>
@@ -234,7 +197,7 @@ export function Shell({
   );
 }
 
-export function Location({ concept }: { concept: Concept }) {
+export function Location() {
   return (
     <section className="location band">
       <div className="wrap location-grid">
@@ -254,7 +217,7 @@ export function Location({ concept }: { concept: Concept }) {
             <a className="email" href={"mailto:" + business.email}>
               {business.email}
             </a>
-            <Link className="text-link" href={pagePath("contact", concept)}>
+            <Link className="text-link" href={pagePath("contact")}>
               Contact us
             </Link>
           </div>
@@ -268,53 +231,34 @@ export function Location({ concept }: { concept: Concept }) {
   );
 }
 
-export function Home({ concept }: { concept: Concept }) {
-  const design = concepts[concept];
-  const ordered =
-    concept === "service" ? [services[1], services[0], services[2]] : services;
+export function Home() {
   return (
     <>
       <section className="hero">
         <div className="wrap hero-inner">
           <div className="hero-copy">
             <p className="kicker">
-              {concept === "service"
-                ? "Albany copier & printer repair"
-                : concept === "heritage"
-                  ? "Family-owned in Albany, NY"
-                  : "Serving the Capital District since 1978"}
+              Serving the Capital District since {business.since}
             </p>
-            <h1>{design.headline}</h1>
-            <p className="hero-intro">{design.intro}</p>
+            <h1>Office equipment you can count on.</h1>
+            <p className="hero-intro">
+              Find the right copier, keep your printers running, and get local
+              support when you need it.
+            </p>
             <div className="actions">
-              <Button page="request-service" concept={concept}>
-                Request Service
+              <Button page="request-service">Request Service</Button>
+              <Button page="equipment" secondary>
+                Explore Equipment
               </Button>
-              {concept === "service" ? (
-                <CallLink />
-              ) : (
-                <Button page="equipment" concept={concept} secondary>
-                  Explore Equipment
-                </Button>
-              )}
             </div>
-            {concept === "heritage" && (
-              <p className="established">
-                Serving the Capital District since 1978
-              </p>
-            )}
           </div>
           <div className="hero-photo">
             <Image
-              src={design.image}
-              alt={design.alt}
+              src={photos.equipment.src}
+              alt={photos.equipment.alt}
               fill
               preload
-              sizes={
-                concept === "service"
-                  ? "100vw"
-                  : "(max-width: 760px) 100vw, 55vw"
-              }
+              sizes="(max-width: 760px) 100vw, 55vw"
             />
           </div>
         </div>
@@ -322,19 +266,11 @@ export function Home({ concept }: { concept: Concept }) {
       <section className="offers band">
         <div className="wrap">
           <div className="section-head">
-            <p className="kicker">
-              {concept === "heritage" ? "For your office" : "How we can help"}
-            </p>
-            <h2>
-              {concept === "classic"
-                ? "Find the right solution for your office."
-                : concept === "heritage"
-                  ? "From the first setup to the next repair."
-                  : "What do you need today?"}
-            </h2>
+            <p className="kicker">How we can help</p>
+            <h2>Find the right solution for your office.</h2>
           </div>
           <div className="offer-grid">
-            {ordered.map(({ page, icon: Icon, title, copy, action }) => (
+            {services.map(({ page, icon: Icon, title, copy, action }) => (
               <article className="offer" key={page}>
                 <span className="offer-icon">
                   <Icon size={27} strokeWidth={1.7} aria-hidden="true" />
@@ -342,7 +278,7 @@ export function Home({ concept }: { concept: Concept }) {
                 <div>
                   <h3>{title}</h3>
                   <p>{copy}</p>
-                  <Link className="text-link" href={pagePath(page, concept)}>
+                  <Link className="text-link" href={pagePath(page)}>
                     {action}
                   </Link>
                 </div>
@@ -355,35 +291,15 @@ export function Home({ concept }: { concept: Concept }) {
         <div className="wrap story-grid">
           <div className="story-image">
             <Image
-              src={
-                concept === "heritage"
-                  ? concepts.classic.image
-                  : concept === "service"
-                    ? concepts.heritage.image
-                    : concepts.service.image
-              }
-              alt={
-                concept === "heritage"
-                  ? concepts.classic.alt
-                  : concept === "service"
-                    ? concepts.heritage.alt
-                    : concepts.service.alt
-              }
+              src={photos.technician.src}
+              alt={photos.technician.alt}
               fill
               sizes="(max-width: 760px) 100vw, 48vw"
             />
           </div>
           <div>
-            <p className="kicker">
-              {concept === "service"
-                ? "From printers to typewriters"
-                : "Family-owned since 1978"}
-            </p>
-            <h2>
-              {concept === "service"
-                ? "Bring it to us, or we’ll come to you."
-                : "Local support after the sale."}
-            </h2>
+            <p className="kicker">Family-owned since {business.since}</p>
+            <h2>Local support after the sale.</h2>
             <p>
               Get help choosing equipment, setting it up and keeping it running.
               Our Albany shop also handles in-shop repairs, including
@@ -391,18 +307,14 @@ export function Home({ concept }: { concept: Concept }) {
               difficult to move.
             </p>
             <div className="actions">
-              <Button
-                page={concept === "service" ? "request-service" : "about"}
-                concept={concept}
-                secondary
-              >
-                {concept === "service" ? "Request Service" : "About Centurion"}
+              <Button page="about" secondary>
+                About Centurion
               </Button>
             </div>
           </div>
         </div>
       </section>
-      <Location concept={concept} />
+      <Location />
     </>
   );
 }

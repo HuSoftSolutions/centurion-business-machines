@@ -7,6 +7,7 @@ import {
   serviceLocations,
 } from "@/lib/inquiry";
 import { siteUrl } from "@/lib/business";
+import { inquiryDelivery } from "@/lib/inquiry-delivery";
 
 const limit = 5;
 const windowMs = 15 * 60 * 1000;
@@ -121,10 +122,10 @@ export async function POST(request: Request) {
   if (!parsed.success || parsed.data.website)
     return failure("Check the information you entered and try again.", 400);
 
-  const { RESEND_API_KEY, CONTACT_TO_EMAIL, CONTACT_FROM_EMAIL } = process.env;
-  if (!RESEND_API_KEY || !CONTACT_TO_EMAIL || !CONTACT_FROM_EMAIL) {
+  const delivery = inquiryDelivery();
+  if (!delivery) {
     return failure(
-      "Email delivery is disabled in this preview. Your request was not sent.",
+      "Online inquiries are unavailable. Please call or email the Albany shop.",
       503,
     );
   }
@@ -145,9 +146,9 @@ export async function POST(request: Request) {
     )
     .join("\n");
   try {
-    const { error } = await new Resend(RESEND_API_KEY).emails.send({
-      from: CONTACT_FROM_EMAIL,
-      to: CONTACT_TO_EMAIL,
+    const { error } = await new Resend(delivery.apiKey).emails.send({
+      from: delivery.from,
+      to: delivery.to,
       replyTo: inquiry.email || undefined,
       subject: "Centurion website — " + inquiryTitles[inquiry.type],
       text,

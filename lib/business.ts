@@ -26,37 +26,20 @@ export const siteUrl = new URL(
 );
 export const indexable = process.env.SITE_INDEXABLE === "true";
 
-export const concepts = {
-  classic: {
-    label: "Modern Classic",
-    headline: "Office equipment you can count on.",
-    intro:
-      "Find the right copier, keep your printers running, and get local support when you need it.",
-    image: "/images/office.webp",
+export const photos = {
+  equipment: {
+    src: "/images/office.webp",
     alt: "Commercial multifunction copier in a light-filled office",
   },
-  heritage: {
-    label: "Capital District Roots",
-    headline: "Local service. Decades of experience.",
-    intro:
-      "From typewriters to today’s multifunction printers, our family-owned Albany business has helped the Capital District keep working since 1978.",
-    image: "/images/heritage.webp",
-    alt: "Hands adjusting a vintage typewriter on a workbench",
-  },
-  service: {
-    label: "Service First",
-    headline: "Get your office back to work.",
-    intro:
-      "Copier down? Printer jammed? Get on-site or in-shop repair from a local team that works on both modern and legacy office equipment.",
-    image: "/images/service.webp",
+  technician: {
+    src: "/images/service.webp",
     alt: "Technician servicing a commercial multifunction printer",
   },
+  typewriter: {
+    src: "/images/heritage.webp",
+    alt: "Hands adjusting a vintage typewriter on a workbench",
+  },
 } as const;
-
-export type Concept = keyof typeof concepts;
-export const conceptKeys = ["classic", "heritage", "service"] as const;
-export const launchConcept =
-  conceptKeys.find((key) => key === process.env.SITE_DESIGN) ?? "classic";
 
 export const pages = {
   home: {
@@ -109,9 +92,8 @@ export const pages = {
 export type Page = keyof typeof pages;
 export const pageKeys = Object.keys(pages) as Page[];
 
-export function pagePath(page: Page, concept: Concept) {
-  const prefix = indexable || concept === "classic" ? "" : "/design/" + concept;
-  return prefix + (page === "home" ? "" : "/" + page) || "/";
+export function pagePath(page: Page) {
+  return page === "home" ? "/" : "/" + page;
 }
 
 export const nav = [

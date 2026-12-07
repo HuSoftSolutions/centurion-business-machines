@@ -9,14 +9,6 @@ const manrope = localFont({
   variable: "--font-manrope",
   display: "swap",
 });
-const lora = localFont({
-  src: "./fonts/lora.woff2",
-  weight: "400 700",
-  variable: "--font-lora",
-  display: "swap",
-  preload: false,
-});
-
 export const metadata: Metadata = {
   metadataBase: siteUrl,
   title: {
@@ -29,7 +21,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={manrope.variable + " " + lora.variable}>
+    <html lang="en" className={manrope.variable}>
       <body>{children}</body>
     </html>
   );

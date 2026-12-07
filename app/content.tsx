@@ -2,15 +2,15 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   business,
-  concepts,
+  photos,
   equipment,
   nav,
   pagePath,
-  type Concept,
   type Page,
 } from "@/lib/business";
 import { Button, CallLink, Location } from "./site";
 import { InquiryForm } from "./inquiry-form";
+import { inquiryDelivery } from "@/lib/inquiry-delivery";
 
 const intro = {
   equipment: {
@@ -31,7 +31,7 @@ const intro = {
   },
   contact: {
     title: "Contact Centurion",
-    copy: "Call, stop by our Albany shop or send a message using the form below.",
+    copy: "Call, email or stop by our Albany shop.",
   },
   "request-service": {
     title: "Request service",
@@ -72,46 +72,52 @@ const faqs = [
 
 export function Interior({
   page,
-  concept,
   rental,
 }: {
   page: Exclude<Page, "home">;
-  concept: Concept;
   rental: boolean;
 }) {
   const { title, copy } = intro[page];
+  const formsEnabled = Boolean(inquiryDelivery());
+  const requestPage = page === "request-service" || page === "request-quote";
   const label = nav.find((item) => item.page === page)?.label ?? title;
   return (
     <>
       <section className="inner-hero">
         <div className="wrap">
           <nav className="breadcrumb" aria-label="Breadcrumb">
-            <Link href={pagePath("home", concept)}>Home</Link>
+            <Link href={pagePath("home")}>Home</Link>
             <span aria-hidden="true">/</span>
             <span aria-current="page">{label}</span>
           </nav>
           <h1>{title}</h1>
           <p>{copy}</p>
+          {requestPage && !formsEnabled && (
+            <div className="actions">
+              <a className="button" href={business.phoneHref}>
+                Call {business.phone}
+              </a>
+              <a className="button secondary" href={"mailto:" + business.email}>
+                Email Centurion
+              </a>
+            </div>
+          )}
           {page === "service" && (
             <div className="actions">
-              <Button page="request-service" concept={concept}>
-                Request Service
-              </Button>
+              <Button page="request-service">Request Service</Button>
               <CallLink />
             </div>
           )}
           {page === "equipment" && (
             <div className="actions">
-              <Button page="request-quote" concept={concept}>
-                Request a Quote
-              </Button>
+              <Button page="request-quote">Request a Quote</Button>
             </div>
           )}
           {page === "rentals" && (
             <div className="actions">
               <Button
                 page="request-quote"
-                concept={concept}
+
                 query="?interest=rental"
               >
                 Ask About Rentals
@@ -135,8 +141,8 @@ export function Interior({
             <div className="story-grid detail-story">
               <div className="story-image">
                 <Image
-                  src={concepts.classic.image}
-                  alt={concepts.classic.alt}
+                  src={photos.equipment.src}
+                  alt={photos.equipment.alt}
                   fill
                   sizes="(max-width: 760px) 100vw, 48vw"
                 />
@@ -148,7 +154,7 @@ export function Interior({
                   configuration. Centurion can help your team learn to use the
                   machine after installation.
                 </p>
-                <Button page="request-quote" concept={concept}>
+                <Button page="request-quote">
                   Discuss Your Equipment Needs
                 </Button>
               </div>
@@ -231,7 +237,7 @@ export function Interior({
               </p>
               <Button
                 page="request-quote"
-                concept={concept}
+
                 query="?interest=rental"
               >
                 Request a Rental Quote
@@ -245,8 +251,8 @@ export function Interior({
           <div className="wrap story-grid">
             <div className="story-image">
               <Image
-                src={concepts.heritage.image}
-                alt={concepts.heritage.alt}
+                src={photos.typewriter.src}
+                alt={photos.typewriter.alt}
                 fill
                 sizes="(max-width: 760px) 100vw, 48vw"
               />
@@ -263,16 +269,14 @@ export function Interior({
                 typewriters. We also offer on-site support for businesses
                 throughout the Capital District.
               </p>
-              <Button page="contact" concept={concept} secondary>
+              <Button page="contact" secondary>
                 Contact the Albany Shop
               </Button>
             </div>
           </div>
         </section>
       )}
-      {(page === "contact" ||
-        page === "request-service" ||
-        page === "request-quote") && (
+      {formsEnabled && (page === "contact" || requestPage) && (
         <section className="band">
           <div className="wrap form-layout">
             <div>
@@ -304,15 +308,22 @@ export function Interior({
           <div className="wrap prose-block">
             <h2>Information you provide</h2>
             <p>
-              Inquiry forms collect the contact and equipment details you choose
-              to share. Centurion uses those details to respond, discuss options
-              and coordinate next steps.
+              Centurion uses the contact and equipment details you share to
+              respond, discuss options and coordinate next steps.
             </p>
-            <h2>How inquiries are delivered</h2>
+            {formsEnabled && (
+              <>
+                <h2>How online inquiries are delivered</h2>
+                <p>
+                  The site uses an email delivery provider to route form
+                  submissions to Centurion.
+                </p>
+              </>
+            )}
+            <h2>Website operation</h2>
             <p>
-              The site uses an email delivery provider to route submitted
-              inquiries to Centurion. Our hosting provider may process basic
-              technical information to operate and protect the site.
+              Our hosting provider may process basic technical information to
+              operate and protect the site.
             </p>
             <h2>Questions about your information</h2>
             <p>
@@ -322,9 +333,7 @@ export function Interior({
           </div>
         </section>
       )}
-      {["contact", "about", "service"].includes(page) && (
-        <Location concept={concept} />
-      )}
+      {["contact", "about", "service"].includes(page) && <Location />}
     </>
   );
 }

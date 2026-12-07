@@ -9,6 +9,11 @@ const config: NextConfig = {
     return [
       { source: "/home", destination: "/", permanent: true },
       { source: "/contacts", destination: "/contact", permanent: true },
+      {
+        source: "/design/:design(heritage|service)/:path*",
+        destination: "/:path*",
+        permanent: true,
+      },
     ];
   },
   async headers() {

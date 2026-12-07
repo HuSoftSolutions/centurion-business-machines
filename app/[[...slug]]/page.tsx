@@ -2,14 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
   business,
-  conceptKeys,
   indexable,
-  launchConcept,
   pageKeys,
   pagePath,
   pages,
   siteUrl,
-  type Concept,
   type Page,
 } from "@/lib/business";
 import { Home, Shell } from "../site";
@@ -20,35 +17,29 @@ type Props = {
   searchParams: Promise<{ interest?: string | string[] }>;
 };
 
-function route(slug: string[] = []) {
-  const isDesign = slug[0] === "design";
-  const concept = (isDesign ? slug[1] : "classic") as Concept;
-  const page = ((isDesign ? slug[2] : slug[0]) || "home") as Page;
+function route(slug: string[] = []): Page {
+  if (slug.length === 0) return "home";
+  const [page] = slug;
   if (
-    !conceptKeys.includes(concept) ||
-    !pageKeys.includes(page) ||
-    (isDesign ? slug.length > 3 || concept === "classic" : slug.length > 1) ||
-    slug.includes("home")
-  )
+    slug.length !== 1 ||
+    page === "home" ||
+    !pageKeys.includes(page as Page)
+  ) {
     notFound();
-  if (indexable && isDesign) notFound();
-  return { concept: indexable ? launchConcept : concept, page };
+  }
+  return page as Page;
 }
 
 export function generateStaticParams() {
-  return conceptKeys
-    .filter((concept) => !indexable || concept === "classic")
-    .flatMap((concept) =>
-      pageKeys.map((page) => ({
-        slug: pagePath(page, concept).split("/").filter(Boolean),
-      })),
-    );
+  return pageKeys.map((page) => ({
+    slug: pagePath(page).split("/").filter(Boolean),
+  }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { page } = route((await params).slug);
+  const page = route((await params).slug);
   const { title, description } = pages[page];
-  const canonical = pagePath(page, "classic");
+  const canonical = pagePath(page);
   return {
     title,
     description,
@@ -106,7 +97,7 @@ function StructuredData({ page }: { page: Page }) {
           description: pages[page].description,
           provider: { "@id": id },
           areaServed: business.area,
-          url: new URL(pagePath(page, "classic"), siteUrl).href,
+          url: new URL(pagePath(page), siteUrl).href,
         };
   const data =
     service && ["service", "equipment", "rentals"].includes(page)
@@ -123,21 +114,13 @@ function StructuredData({ page }: { page: Page }) {
 }
 
 export default async function SitePage({ params, searchParams }: Props) {
-  const { concept, page } = route((await params).slug);
+  const page = route((await params).slug);
   const rental =
     page === "request-quote" && (await searchParams).interest === "rental";
   return (
-    <Shell
-      concept={concept}
-      page={page}
-      query={rental ? "?interest=rental" : ""}
-    >
+    <Shell page={page}>
       <StructuredData page={page} />
-      {page === "home" ? (
-        <Home concept={concept} />
-      ) : (
-        <Interior page={page} concept={concept} rental={rental} />
-      )}
+      {page === "home" ? <Home /> : <Interior page={page} rental={rental} />}
     </Shell>
   );
 }
