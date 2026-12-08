@@ -1,11 +1,7 @@
 import { isIP } from "node:net";
 import { Resend } from "resend";
-import {
-  inquirySchema,
-  inquiryTitles,
-  interests,
-  serviceLocations,
-} from "@/lib/inquiry";
+import { inquirySchema } from "@/lib/inquiry";
+import { renderInquiryEmail } from "@/lib/inquiry-email";
 import { siteUrl } from "@/lib/business";
 import { inquiryDelivery } from "@/lib/inquiry-delivery";
 
@@ -13,23 +9,6 @@ const limit = 5;
 const windowMs = 15 * 60 * 1000;
 const bodyLimit = 24_000;
 const attempts = new Map<string, { count: number; expires: number }>();
-const labels: Record<string, string> = {
-  name: "Name",
-  email: "Email",
-  phone: "Phone",
-  company: "Company",
-  equipment: "Equipment type",
-  subject: "Subject",
-  message: "Details",
-  manufacturer: "Manufacturer",
-  model: "Model",
-  location: "Service location",
-  address: "Service address",
-  method: "Preferred contact method",
-  interest: "Interested in",
-  volume: "Monthly print volume",
-  dates: "Rental dates",
-};
 
 function rateLimited(ip: string) {
   const now = Date.now();
@@ -131,27 +110,12 @@ export async function POST(request: Request) {
   }
 
   const inquiry = parsed.data;
-  const values = {
-    ...inquiry,
-    ...(inquiry.type === "service"
-      ? { location: serviceLocations[inquiry.location] }
-      : {}),
-    ...(inquiry.type === "quote"
-      ? { interest: interests[inquiry.interest] }
-      : {}),
-  };
-  const text = Object.entries(values)
-    .flatMap(([key, value]) =>
-      labels[key] && value ? [labels[key] + ": " + value] : [],
-    )
-    .join("\n");
   try {
     const { error } = await new Resend(delivery.apiKey).emails.send({
       from: delivery.from,
       to: delivery.to,
       replyTo: inquiry.email || undefined,
-      subject: "Centurion website — " + inquiryTitles[inquiry.type],
-      text,
+      ...renderInquiryEmail(inquiry),
     });
     if (error)
       return failure(
