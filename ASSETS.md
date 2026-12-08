@@ -1,5 +1,7 @@
 # Assets
 
+The [homepage copier photo](public/images/centurion-home-copier.webp) is a WebP copy of the image supplied by Don Mentiply for the homepage.
+
 The preview photos were created with OpenAI ImageGen and depict illustrative equipment and workspaces. Confirm approved commercial use and visual accuracy with the client before launch. None identifies an actual Centurion staff member, facility or available model.
 
 | File                                         | Generation direction                                                                                                    |

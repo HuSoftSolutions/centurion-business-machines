@@ -27,6 +27,10 @@ export const siteUrl = new URL(
 export const indexable = process.env.SITE_INDEXABLE === "true";
 
 export const photos = {
+  homepage: {
+    src: "/images/centurion-home-copier.webp",
+    alt: "Canon multifunction copier beside office windows",
+  },
   equipment: {
     src: "/images/office.webp",
     alt: "Commercial multifunction copier in a light-filled office",

@@ -254,8 +254,8 @@ export function Home() {
           </div>
           <div className="hero-photo">
             <Image
-              src={photos.equipment.src}
-              alt={photos.equipment.alt}
+              src={photos.homepage.src}
+              alt={photos.homepage.alt}
               fill
               preload
               sizes="(max-width: 760px) 100vw, 55vw"

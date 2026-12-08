@@ -684,6 +684,12 @@ address {
     grid-template-columns: 1fr 1fr;
   }
 }
+@media (min-width: 761px) and (max-width: 1050px) {
+  .hero-photo {
+    align-self: center;
+    aspect-ratio: 4 / 3;
+  }
+}
 @media (max-width: 760px) {
   .wrap {
     width: calc(100% - 40px);
