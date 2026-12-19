@@ -107,6 +107,11 @@ export const inquirySchema = z
 
 export type InquiryType = "contact" | "service" | "quote";
 export type Inquiry = z.infer<typeof inquirySchema>;
+
+export function inquiryAction(type: InquiryType) {
+  return `inquiry_${type}`;
+}
+
 export const inquiryTitles = {
   contact: "General inquiry",
   service: "Service request",

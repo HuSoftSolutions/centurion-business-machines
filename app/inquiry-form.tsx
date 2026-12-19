@@ -1,9 +1,11 @@
 "use client";
 
+import Script from "next/script";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { business, equipmentChoices } from "@/lib/business";
 import {
+  inquiryAction,
   inquirySchema,
   interests,
   serviceLocations,
@@ -13,14 +15,49 @@ import {
 type Input = { [key: string]: string };
 type Option = [string, string];
 
+declare global {
+  interface Window {
+    grecaptcha?: {
+      enterprise?: {
+        ready: (callback: () => void) => void;
+        execute: (key: string, options: { action: string }) => Promise<string>;
+      };
+    };
+  }
+}
+
+async function captchaToken(siteKey: string, type: InquiryType) {
+  const captcha = window.grecaptcha?.enterprise;
+  if (!captcha) throw new Error("reCAPTCHA script unavailable");
+
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      new Promise<void>((ready) => captcha.ready(ready)).then(() =>
+        captcha.execute(siteKey, { action: inquiryAction(type) }),
+      ),
+      new Promise<never>((_, reject) => {
+        timeout = setTimeout(
+          () => reject(new Error("reCAPTCHA timed out")),
+          8000,
+        );
+      }),
+    ]);
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 export function InquiryForm({
   type,
   rental,
   deliveryEnabled,
+  captchaSiteKey,
 }: {
   type: InquiryType;
   rental: boolean;
   deliveryEnabled: boolean;
+  captchaSiteKey?: string;
 }) {
   const {
     register,
@@ -127,11 +164,23 @@ export function InquiryForm({
       });
       return;
     }
+    if (!captchaSiteKey) return;
+
+    let token: string;
+    try {
+      token = await captchaToken(captchaSiteKey, type);
+    } catch {
+      setResult({
+        error: true,
+        text: "Spam protection could not load. Please try again.",
+      });
+      return;
+    }
     try {
       const response = await fetch("/api/inquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(parsed.data),
+        body: JSON.stringify({ ...parsed.data, captchaToken: token }),
       });
       const data = (await response.json()) as { message?: string };
       if (!response.ok) {
@@ -160,10 +209,22 @@ export function InquiryForm({
       onSubmit={handleFormSubmit}
       noValidate
     >
+      {deliveryEnabled && captchaSiteKey && (
+        <Script
+          src={`https://www.google.com/recaptcha/enterprise.js?render=${encodeURIComponent(captchaSiteKey)}`}
+          strategy="afterInteractive"
+        />
+      )}
       {!deliveryEnabled && (
         <p className="form-note">
           This form is available for testing. Message delivery is off in this
           preview.
+        </p>
+      )}
+      {deliveryEnabled && !captchaSiteKey && (
+        <p className="form-note">
+          Online inquiries are temporarily unavailable. Please call or email the
+          Albany shop.
         </p>
       )}
       <div className="honeypot" aria-hidden="true">
@@ -248,7 +309,7 @@ export function InquiryForm({
         className="button"
         type={deliveryEnabled ? "submit" : "button"}
         onClick={deliveryEnabled ? undefined : handleFormSubmit}
-        disabled={isSubmitting}
+        disabled={isSubmitting || (deliveryEnabled && !captchaSiteKey)}
       >
         {isSubmitting
           ? "Sending…"

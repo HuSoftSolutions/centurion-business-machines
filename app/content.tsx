@@ -11,6 +11,7 @@ import {
 import { Button, CallLink, Location } from "./site";
 import { InquiryForm } from "./inquiry-form";
 import { inquiryDelivery } from "@/lib/inquiry-delivery";
+import { inquiryCaptchaConfig } from "@/lib/inquiry-captcha";
 
 const intro = {
   equipment: {
@@ -79,6 +80,7 @@ export function Interior({
 }) {
   const { title, copy } = intro[page];
   const deliveryEnabled = Boolean(inquiryDelivery());
+  const captchaSiteKey = inquiryCaptchaConfig()?.siteKey;
   const requestPage = page === "request-service" || page === "request-quote";
   const label = nav.find((item) => item.page === page)?.label ?? title;
   return (
@@ -281,6 +283,7 @@ export function Interior({
                 }
                 rental={rental}
                 deliveryEnabled={deliveryEnabled}
+                captchaSiteKey={captchaSiteKey}
               />
             </div>
             <aside>
@@ -319,6 +322,16 @@ export function Interior({
               Our hosting provider may process basic technical information to
               operate and protect the site.
             </p>
+            {deliveryEnabled && captchaSiteKey && (
+              <p>
+                This site uses Google reCAPTCHA to protect online inquiries from
+                spam. Google’s{" "}
+                <a href="https://policies.google.com/privacy">Privacy Policy</a>{" "}
+                and{" "}
+                <a href="https://policies.google.com/terms">Terms of Service</a>{" "}
+                apply.
+              </p>
+            )}
             <h2>Questions about your information</h2>
             <p>
               Contact <a href={"mailto:" + business.email}>{business.email}</a>{" "}

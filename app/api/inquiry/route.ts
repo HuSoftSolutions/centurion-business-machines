@@ -1,6 +1,10 @@
 import { isIP } from "node:net";
 import { Resend } from "resend";
 import { inquirySchema } from "@/lib/inquiry";
+import {
+  inquiryCaptchaConfig,
+  verifyInquiryCaptcha,
+} from "@/lib/inquiry-captcha";
 import { renderInquiryEmail } from "@/lib/inquiry-email";
 import { siteUrl } from "@/lib/business";
 import { inquiryDelivery } from "@/lib/inquiry-delivery";
@@ -26,26 +30,30 @@ function failure(message: string, status: number) {
   return Response.json({ message }, { status });
 }
 
-function isSameOrigin(request: Request) {
+function submissionOrigin(request: Request) {
   const fetchSite = request.headers.get("sec-fetch-site");
-  if (fetchSite && fetchSite !== "same-origin") return false;
+  if (fetchSite && fetchSite !== "same-origin") return null;
 
   const value = request.headers.get("origin");
-  if (!value) return false;
+  if (!value) return null;
   try {
     const origin = new URL(value);
-    return (
+    if (
       origin.origin === siteUrl.origin ||
       (["http:", "https:"].includes(origin.protocol) &&
         origin.host === request.headers.get("host"))
-    );
+    ) {
+      return origin;
+    }
   } catch {
-    return false;
+    return null;
   }
+  return null;
 }
 
 export async function POST(request: Request) {
-  if (!isSameOrigin(request)) {
+  const origin = submissionOrigin(request);
+  if (!origin) {
     return failure(
       "Please submit this request from the Centurion website.",
       403,
@@ -102,7 +110,8 @@ export async function POST(request: Request) {
     return failure("Check the information you entered and try again.", 400);
 
   const delivery = inquiryDelivery();
-  if (!delivery) {
+  const captcha = inquiryCaptchaConfig();
+  if (!delivery || !captcha) {
     return failure(
       "Online inquiries are unavailable. Please call or email the Albany shop.",
       503,
@@ -110,6 +119,31 @@ export async function POST(request: Request) {
   }
 
   const inquiry = parsed.data;
+  const token = (input as { captchaToken?: unknown }).captchaToken;
+  const verificationFailed =
+    "Spam protection could not verify your request. Please try again.";
+  if (typeof token !== "string" || !token.trim()) {
+    return failure(verificationFailed, 403);
+  }
+  try {
+    if (
+      !(await verifyInquiryCaptcha(
+        captcha,
+        token,
+        inquiry.type,
+        origin.hostname,
+      ))
+    ) {
+      return failure(verificationFailed, 403);
+    }
+  } catch {
+    console.error("Google reCAPTCHA assessment could not be completed.");
+    return failure(
+      "Spam protection is temporarily unavailable. Please try again.",
+      503,
+    );
+  }
+
   try {
     const { error } = await new Resend(delivery.apiKey).emails.send({
       from: delivery.from,
