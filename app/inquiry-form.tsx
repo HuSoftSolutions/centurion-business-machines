@@ -317,6 +317,19 @@ export function InquiryForm({
             ? "Send " + (type === "contact" ? "Message" : "Request")
             : "Test form"}
       </button>
+      {deliveryEnabled && captchaSiteKey && (
+        <p className="inquiry-disclosure">
+          This site is protected by reCAPTCHA. Google’s{" "}
+          <a className="underline" href="https://policies.google.com/privacy">
+            Privacy Policy
+          </a>{" "}
+          and{" "}
+          <a className="underline" href="https://policies.google.com/terms">
+            Terms of Service
+          </a>{" "}
+          apply.
+        </p>
+      )}
       <p
         className={"form-status" + (result?.error ? " form-error" : "")}
         role="status"

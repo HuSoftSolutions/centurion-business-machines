@@ -608,6 +608,11 @@ address {
   font-size: 0.875rem;
   margin-top: 4px;
 }
+.inquiry-disclosure {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
 .form-status {
   margin-top: 12px;
   min-height: 1.5em;
